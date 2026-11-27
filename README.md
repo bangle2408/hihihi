@@ -4,6 +4,8 @@ Hiện tại trong `tmp/` đang chứa code hoàn chỉnh của toàn bộ repo,
 
 Còn trong `tmp2/` là chứa code đủ để hoàn thiện toàn bộ repo, không có Animation và Graphics, bấm lượt nào là chạy 1 phát hết luôn lượt đấy
 
+Detailed Class sẽ được vẽ trước theo folder `tmp2/`
+
 # Hướng dẫn cách cài
 
 1. Cài **Git**, **JDK 21** và **VS Code**. Trong VS Code, mở **Extensions** (`Ctrl+Shift+X`) và cài **Extension Pack for Java**. [Hướng dẫn Java cho VS Code](https://code.visualstudio.com/docs/java/java-tutorial)
