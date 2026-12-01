@@ -1,12 +1,10 @@
 package model;
-import java.util.ArrayList;
-import java.util.List;
+
 import model.board.Board;
 
 public final class Game {
     private final Board board = new Board();
     private final Player[] players = {new Player(), new Player()};
-    private final List<TurnStep> turnSteps = new ArrayList<>();
 
     private int currentPlayer;
     private boolean rowRefilled;
@@ -43,10 +41,6 @@ public final class Game {
         return result;
     }
 
-    public List<TurnStep> getTurnSteps(){
-        return new ArrayList<>(turnSteps);
-    }
-
     public boolean canStartFrom(int pit){
         return result == null && board.isInRow(pit, this.currentPlayer) && board.canStartSowing(pit);
     }
@@ -54,12 +48,10 @@ public final class Game {
     private int sow(int pit, boolean clockwise) {
         do { 
             int inHand = board.pickUpForSowing(pit);
-            turnSteps.add(new TurnStep(TurnStep.PICK_UP, pit, inHand, 0, currentPlayer, -1, 0));
 
             for (int i = 0; i<inHand; i++){
                 pit = board.nextPit(pit, clockwise);
                 board.sowOne(pit);
-                turnSteps.add(new TurnStep(TurnStep.DROP, pit, 1, 0, currentPlayer, -1, 0));
             }
 
             pit = board.nextPit(pit, clockwise);
@@ -68,7 +60,7 @@ public final class Game {
         return pit;
     }
 
-    private void collectPit(int seat, int pit, int skippedPit) {
+    private void collectPit(int seat, int pit) {
         if (board.isEmpty(pit)){
             return;
         }
@@ -79,7 +71,6 @@ public final class Game {
 
         player.collect(small, large);
         board.clearPit(pit);
-        turnSteps.add(new TurnStep(TurnStep.COLLECT, pit, small, large, seat, skippedPit, player.getCapturedPoints()));
     }
 
     private void capture(int nextPit, boolean clockwise) {
@@ -87,7 +78,7 @@ public final class Game {
             int target = board.nextPit(nextPit, clockwise);
             if (board.isEmpty(target)) {return;}
 
-            collectPit(currentPlayer, target, nextPit);
+            collectPit(currentPlayer, target);
 
             if (board.areEndPitsEmpty()) {return;}
             
@@ -117,7 +108,7 @@ public final class Game {
         for (int seat = 1; seat <= players.length; seat++){
             int first = board.firstPitOfRow(seat);
             for (int pit = first; pit < first + Board.ROW_SIZE; pit++) {
-                collectPit(seat, pit, -1);
+                collectPit(seat, pit);
             }
         }
 
@@ -130,8 +121,6 @@ public final class Game {
     }
 
     public boolean playTurn(int startingPit, boolean clockwise) {
-        turnSteps.clear();
-
         if (!canStartFrom(startingPit)){return false;}
 
         int next = sow(startingPit, clockwise);
